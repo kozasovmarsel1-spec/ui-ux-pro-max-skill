@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172720">
+  <title>«Война и мир»: люди, история, выбор</title>
+  <style>
+    :root {
+      --ink: #1d2922;
+      --muted: #657168;
+      --paper: #f5f0e5;
+      --card: #fffdf7;
+      --green: #355d48;
+      --red: #9c493b;
+      --gold: #c89b48;
+      --line: rgba(29, 41, 34, .15);
+      font-family: "Avenir Next", "Segoe UI", Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; }
+    body { overflow: hidden; background: #d7d4ca; color: var(--ink); }
+    .deck {
+      position: absolute;
+      inset: 0;
+      width: min(100vw, 177.78vh);
+      height: min(100vh, 56.25vw);
+      margin: auto;
+      overflow: hidden;
+      background: var(--paper);
+      box-shadow: 0 25px 80px rgba(27, 35, 29, .2);
+    }
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template-rows: 1fr auto;
+      gap: 14px;
+      padding: clamp(30px, 5vw, 70px) clamp(34px, 7vw, 100px) clamp(72px, 8vh, 88px);
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 92% 10%, rgba(200, 155, 72, .12), transparent 23%),
+        var(--paper);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateX(1.5%);
+      transition: opacity .3s ease, transform .3s ease, visibility .3s;
+    }
+    .slide.active { opacity: 1; visibility: visible; transform: translateX(0); }
+    .main { display: flex; min-height: 0; flex-direction: column; justify-content: center; }
+    .eyebrow {
+      margin: 0 0 14px;
+      color: var(--red);
+      font-size: clamp(11px, 1.05vw, 14px);
+      font-weight: 800;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+    h1, h2, p { margin-top: 0; }
+    h1, h2 {
+      max-width: 950px;
+      margin-bottom: 16px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 500;
+      letter-spacing: -.035em;
+      line-height: 1.04;
+    }
+    h1 { font-size: clamp(48px, 8vw, 110px); }
+    h2 { font-size: clamp(35px, 5.2vw, 68px); }
+    .lead {
+      max-width: 780px;
+      margin-bottom: 0;
+      color: var(--muted);
+      font-size: clamp(17px, 1.85vw, 24px);
+      line-height: 1.52;
+    }
+    .accent { color: var(--red); }
+    .cover { background: #172720; color: #f7f1e4; }
+    .cover .main, .cover .footer { position: relative; z-index: 1; }
+    .cover::after {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(110deg, transparent 0 57%, rgba(200,155,72,.12) 57.1% 57.4%, transparent 57.5%),
+        radial-gradient(ellipse at 80% 47%, rgba(156,73,59,.34), transparent 42%);
+      content: "";
+    }
+    .cover .eyebrow { color: #e6c782; }
+    .cover .lead { color: #d7d6ca; }
+    .cover .folio { color: #d7d6ca; }
+    .cover-art {
+      position: absolute;
+      right: 7%;
+      top: 16%;
+      width: 36%;
+      height: 68%;
+      border: 1px solid rgba(230,199,130,.4);
+      border-radius: 48% 48% 6px 6px;
+      transform: rotate(4deg);
+    }
+    .cover-art::before, .cover-art::after {
+      position: absolute;
+      border: 1px solid rgba(230,199,130,.38);
+      content: "";
+    }
+    .cover-art::before {
+      inset: 11% 13%;
+      border-radius: 48% 48% 3px 3px;
+      transform: rotate(-8deg);
+    }
+    .cover-art::after {
+      right: 48%;
+      top: 17%;
+      width: 1px;
+      height: 74%;
+      border-width: 0 0 0 1px;
+      box-shadow: 12px 0 rgba(230,199,130,.26), -12px 0 rgba(230,199,130,.26);
+    }
+    .cover-label {
+      display: inline-block;
+      margin-top: 28px;
+      padding: 10px 15px;
+      border: 1px solid rgba(230,199,130,.55);
+      border-radius: 3px;
+      color: #e6c782;
+      font-size: 13px;
+      letter-spacing: .08em;
+    }
+    .split { display: grid; grid-template-columns: 1.1fr .9fr; gap: clamp(25px, 5vw, 72px); align-items: center; }
+    .panel {
+      padding: clamp(20px, 3vw, 38px);
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      background: rgba(255,253,247,.76);
+    }
+    .metric-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 28px; }
+    .metric { padding: 19px; border-top: 3px solid var(--gold); background: var(--card); }
+    .metric strong { display: block; margin-bottom: 8px; color: var(--green); font-family: Georgia, serif; font-size: clamp(27px, 3.8vw, 46px); font-weight: 500; }
+    .metric span { color: var(--muted); font-size: clamp(13px, 1.3vw, 16px); line-height: 1.4; }
+    .timeline { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 13px; margin-top: 36px; }
+    .timeline::before { position: absolute; top: 13px; right: 8%; left: 8%; height: 1px; background: var(--gold); content: ""; }
+    .moment { position: relative; padding-top: 38px; }
+    .moment::before { position: absolute; top: 7px; left: 0; width: 13px; height: 13px; border: 2px solid var(--paper); border-radius: 50%; background: var(--red); box-shadow: 0 0 0 1px var(--red); content: ""; }
+    .moment b { display: block; margin-bottom: 7px; color: var(--red); font-family: Georgia, serif; font-size: 22px; }
+    .moment p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.4; }
+    .families { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 28px; }
+    .family { padding: 22px; border-left: 4px solid var(--green); background: var(--card); }
+    .family:nth-child(2) { border-color: var(--gold); }
+    .family:nth-child(3) { border-color: var(--red); }
+    .family h3 { margin: 0 0 10px; font-family: Georgia, serif; font-size: clamp(19px, 2.2vw, 27px); font-weight: 500; }
+    .family p { margin: 0; color: var(--muted); font-size: clamp(14px, 1.45vw, 17px); line-height: 1.5; }
+    .family .names { display: block; margin-top: 13px; color: var(--ink); font-size: 13px; font-weight: 700; }
+    .character {
+      display: grid;
+      grid-template-columns: 140px 1fr;
+      align-items: center;
+      gap: 24px;
+      margin-top: 23px;
+      padding: 21px 0;
+      border-top: 1px solid var(--line);
+    }
+    .initial {
+      display: grid;
+      width: 118px;
+      height: 118px;
+      place-items: center;
+      border: 1px solid var(--gold);
+      border-radius: 50%;
+      color: var(--green);
+      font-family: Georgia, serif;
+      font-size: 46px;
+    }
+    .character h3 { margin: 0 0 7px; font-family: Georgia, serif; font-size: clamp(22px, 2.7vw, 32px); font-weight: 500; }
+    .character p { margin: 0; color: var(--muted); font-size: clamp(15px, 1.55vw, 19px); line-height: 1.5; }
+    .quote {
+      margin: 20px 0;
+      padding: 20px 24px;
+      border-left: 4px solid var(--gold);
+      background: rgba(255,253,247,.72);
+      color: var(--green);
+      font-family: Georgia, serif;
+      font-size: clamp(21px, 2.9vw, 36px);
+      line-height: 1.3;
+    }
+    .twocol { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 25px; }
+    .idea { padding: 21px; background: var(--card); border: 1px solid var(--line); }
+    .idea .number { display: block; margin-bottom: 9px; color: var(--red); font-family: Georgia, serif; font-size: 29px; }
+    .idea strong { display: block; margin-bottom: 7px; font-size: 18px; }
+    .idea p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.45; }
+    .route { display: grid; grid-template-columns: 1fr 55px 1fr 55px 1fr; align-items: center; gap: 8px; margin-top: 30px; }
+    .place { min-height: 115px; display: flex; flex-direction: column; justify-content: center; padding: 18px; border: 1px solid var(--line); background: var(--card); text-align: center; }
+    .place b { color: var(--green); font-family: Georgia, serif; font-size: clamp(19px, 2.4vw, 29px); font-weight: 500; }
+    .place span { margin-top: 8px; color: var(--muted); font-size: 14px; }
+    .arrow { color: var(--red); text-align: center; font-size: 27px; }
+    .takeaway { padding: 25px 28px; border: 1px solid var(--gold); background: #efe5ce; font-family: Georgia, serif; font-size: clamp(23px, 3.4vw, 42px); line-height: 1.25; }
+    .sources { display: grid; gap: 12px; margin-top: 22px; }
+    .source { padding: 15px 18px; border-left: 3px solid var(--gold); background: var(--card); }
+    .source strong { display: block; margin-bottom: 5px; font-size: 16px; }
+    .source span { color: var(--muted); font-size: 14px; line-height: 1.45; }
+    .footer { display: flex; justify-content: space-between; align-items: center; gap: 10px; color: var(--muted); font-size: 12px; }
+    .folio { font-variant-numeric: tabular-nums; letter-spacing: .08em; }
+    .progress { position: fixed; z-index: 5; top: 0; left: 0; width: 0; height: 4px; background: var(--red); transition: width .25s ease; }
+    .controls {
+      position: fixed;
+      z-index: 6;
+      right: max(18px, calc((100vw - min(100vw, 177.78vh)) / 2 + 22px));
+      bottom: max(16px, calc((100vh - min(100vh, 56.25vw)) / 2 + 14px));
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255,253,247,.94);
+      box-shadow: 0 5px 18px rgba(29,41,34,.13);
+    }
+    .controls button { width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--green); color: white; cursor: pointer; font-size: 20px; }
+    .controls button:hover { background: var(--red); }
+    .controls button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+    .counter { min-width: 58px; color: var(--ink); text-align: center; font-size: 13px; font-weight: 700; }
+    @media (max-width: 700px) {
+      .deck { width: 100vw; height: 100vh; }
+      .slide { padding: 26px 23px 82px; }
+      .split { grid-template-columns: 1fr; gap: 15px; }
+      .metric-row { gap: 8px; }
+      .metric { padding: 13px; }
+      .families { gap: 8px; }
+      .family { padding: 14px; }
+      .timeline { gap: 7px; }
+      .moment p { font-size: 12px; }
+      .character { grid-template-columns: 82px 1fr; gap: 15px; padding: 15px 0; }
+      .initial { width: 72px; height: 72px; font-size: 30px; }
+      .route { grid-template-columns: 1fr 25px 1fr 25px 1fr; gap: 3px; }
+      .place { min-height: 94px; padding: 10px 6px; }
+      .place span { font-size: 11px; }
+      .controls { right: 12px; bottom: 12px; }
+      .footer { font-size: 10px; }
+    }
+    @media (max-width: 440px) {
+      .families { grid-template-columns: 1fr; gap: 7px; }
+      .family { padding: 10px 13px; }
+      .family h3 { margin-bottom: 4px; }
+      .family .names { margin-top: 5px; }
+      .cover-art { right: -14%; width: 58%; opacity: .7; }
+      .timeline { grid-template-columns: repeat(2, 1fr); row-gap: 3px; }
+      .timeline::before { display: none; }
+      .moment { padding-top: 26px; }
+      .moment::before { top: 3px; }
+      .twocol { gap: 8px; }
+      .idea { padding: 13px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: .01ms !important; }
+    }
+    @media print {
+      @page { size: 13.333in 7.5in; margin: 0; }
+      html, body { width: auto; height: auto; overflow: visible; background: white; }
+      body, .slide { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .deck { position: static; width: auto; height: auto; overflow: visible; box-shadow: none; }
+      .slide {
+        position: relative;
+        inset: auto;
+        width: 13.333in;
+        height: 7.5in;
+        page-break-after: always;
+        break-after: page;
+        opacity: 1 !important;
+        visibility: visible !important;
+        transform: none !important;
+      }
+      .slide:last-child { page-break-after: auto; break-after: auto; }
+      .progress, .controls { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress" id="progress" aria-hidden="true"></div>
+  <main class="deck" aria-label="Презентация о романе «Война и мир»">
+    <section class="slide cover active" aria-label="Слайд 1">
+      <div class="cover-art" aria-hidden="true"></div>
+      <div class="main">
+        <p class="eyebrow">Лев Николаевич Толстой · 1860-е годы</p>
+        <h1>Война<br>и мир</h1>
+        <p class="lead">Люди, история и личный выбор в романе-эпопее</p>
+        <span class="cover-label">КРАТКИЙ РАЗБОР · ДОКЛАД</span>
+      </div>
+      <footer class="footer"><span>От светских салонов — к событиям 1812 года</span><span class="folio">01 / 15</span></footer>
+    </section>
+
+    <section class="slide" aria-label="Слайд 2">
+      <div class="main">
+        <p class="eyebrow">01 · О произведении</p>
+        <h2>Роман о судьбах людей<br>на фоне <span class="accent">большой истории</span></h2>
+        <p class="lead">Толстой соединяет частную жизнь нескольких семей с войнами России и Франции начала XIX века.</p>
+        <div class="metric-row">
+          <div class="metric"><strong>1865–69</strong><span>публикация романа по частям и выход отдельных томов</span></div>
+          <div class="metric"><strong>1805–20</strong><span>период, охватываемый событиями романа и эпилога</span></div>
+          <div class="metric"><strong>4 + 2</strong><span>четыре тома и эпилог из двух частей</span></div>
+        </div>
+      </div>
+      <footer class="footer"><span>Даты публикации и период действия — не одно и то же.</span><span class="folio">02 / 15</span></footer>
+    </section>
+
+    <section class="slide" aria-label="Слайд 3">
+      <div class="main">
+        <p class="eyebrow">02 · Жанр и устройство</p>
+        <h2>Почему это <span class="accent">эпопея</span>?</h2>
+        <p class="lead">В центре не один герой, а целый мир: несколько поколений, семей, сражений и мирных дней.</p>
+        <div class="twocol">
+          <article class="idea"><span class="number">01</span><strong>Исторический масштаб</strong><p>Военные кампании показаны рядом с жизнью обычных людей.</p></article>
+          <article class="idea"><span class="number">02</span><strong>Семейная история</strong><p>Романы, браки, воспитание детей, утраты и перемены в семьях.</p></article>
+          <article class="idea"><span class="number">03</span><strong>Философский взгляд</strong><p>Автор размышляет о власти, свободе, причинах исторических событий.</p></article>
+          <article class="idea"><span class="number">04</span><strong>Много героев</strong><p>У персонажей разные характеры, цели и пути взросления.</p></article>
+        </div>
+      </div>
+      <footer class="footer"><span>Слово «эпопея» подчёркивает размах повествования.</span><span class="folio">03 / 15</span></footer>
+    </section>
+
+    <section class="slide" aria-label="Слайд 4">
+      <div class="main">
+        <p class="eyebrow">03 · Исторический фон</p>
+        <h2>Европа воюет,<br>а герои ищут <span class="accent">свой путь</span></h2>
+        <p class="lead">Внешняя канва — наполеоновские войны. Роман начинается в 1805 году, задолго до вторжения французской армии в Россию.</p>
+        <div class="timeline">
+          <div class="moment"><b>1805</b><p>Россия участвует в войне против Наполеона; Аустерлиц.</p></div>
+          <div class="moment"><b>1807–11</b><p>Между войнами меняются планы и отношения героев.</p></div>
+          <div class="moment"><b>1812</b><p>Вторжение армии Наполеона, Бородино, оставление Москвы.</p></div>
+          <div class="moment"><b>После 1812</b><p>Последствия войны и семейная жизнь в эпилоге.</p></div>
+        </div>
+      </div>
+      <footer class="footer"><span>Роман охватывает годы, а не только одно сражение.</span><span class="folio">04 / 15</span></footer>
+    </section>
+
+    <section class="slide" aria-label="Слайд 5">
+      <div class="main">
+        <p class="eyebrow">04 · Мир романа</p>
+        <h2>Три семьи — три разных <span class="accent">уклада</span></h2>
+        <div class="families">
+          <article class="family"><h3>Ростовы</h3><p>Гостеприимство, эмоциональность, близость и щедрость.</p><span class="names">Наташа · Николай · Петя · графиня</span></article>
+          <article class="family"><h3>Болконские</h3><p>Дисциплина, требовательность, долг и внутренняя гордость.</p><span class="names">Андрей · княжна Марья · старый князь</span></article>
+          <article class="family"><h3>Безуховы</h3><p>Пьер наследует большое состояние и пытается понять, как жить правильно.</p><span class="names">Пьер · его окружение и друзья</span></article>
+        </div>
+        <div class="quote">Семья в романе — не декорация: она формирует характер и влияет на выбор.</div>
+      </div>
+      <footer class="footer"><span>Курагины представляют ещё один важный светский круг.</span><span class="folio">05 / 15</span></footer>
+    </section>
+
+    <section class="slide" aria-label="Слайд 6">
+      <div class="main split">
+        <div>
+          <p class="eyebrow">05 · Князь Андрей Болконский</p>
+          <h2>От жажды славы<br>к <span class="accent">пониманию жизни</span></h2>
+          <p class="lead">В начале Андрей мечтает о великом подвиге и разочаровывается в красивых обещаниях славы.</p>
+        </div>
+        <div class="panel">
+          <div class="character" style="border-top:0;margin-top:0">
+            <div class="initial" aria-hidden="true">А.</div>
+            <div><h3>Его путь</h3><p>Аустерлиц меняет его взгляд на честолюбие. Позже он переживает любовь, утраты и возвращение к службе. Перед смертью Андрей приходит к прощению и состраданию.</p></div>
+          </div>
+          <p class="quote">Его история — путь от внешнего признания к внутренней правде.</p>
+        </div>
+      </div>
+      <footer class="footer"><span>Не своди героя к одному качеству: он всё время меняется.</span><span class="folio">06 / 15</span></footer>
+    </section>
+
+    <section class="slide" aria-label="Слайд 7">
+      <div class="main split">
+        <div>
+          <p class="eyebrow">06 · Пьер Безухов</p>
+          <h2>Поиск ответа на вопрос:<br><span class="accent">«как жить?»</span></h2>
+          <p class="lead">Пьер богат, неловок в свете и восприимчив к чужим идеям. Его путь — череда ошибок, испытаний и попыток стать лучше.</p>
+        </div>
+        <div class="panel">
+          <div class="twocol" style="grid-template-columns:1fr">
+            <article class="idea"><span class="number">Сначала</span><p>Наследство, светская жизнь и несчастливый брак не дают ему внутренней опоры.</p></article>
+            <article class="idea"><span class="number">Затем</span><p>Война, плен и знакомство с Платоном Каратаевым меняют его представление о счастье.</p></article>
+            <article class="idea"><span class="number">В итоге</span><p>Пьер учится видеть ценность простых связей и повседневной жизни.</p></article>
+          </div>
+        </div>
+      </div>
+      <footer class="footer"><span>Каратаев — важный эпизод нравственного перелома Пьера.</span><span class="folio">07 / 15</span></footer>
+    </section>
+
+    <section class="slide" aria-label="Слайд 8">
+      <div class="main split">
+        <div>
+          <p class="eyebrow">07 · Наташа Ростова</p>
+          <h2>Взросление через радость,<br>ошибки и <span class="accent">ответственность</span></h2>
+          <p class="lead">Наташа проходит путь от непосредственной девушки, увлечённой жизнью, к человеку, способному заботиться о близких.</p>
+        </div>
+        <div class="panel">
+          <div class="character" style="border-top:0;margin-top:0">
+            <div class="initial" aria-hidden="true">Н.</div>
+            <div><h3>Что важно заметить</h3><p>Её ошибки не отменяют искренности. Переживания и испытания становятся частью взросления, а забота о семье раскрывает новую сторону характера.</p></div>
+          </div>
+          <div class="quote">Толстой показывает развитие героини во времени — не как готовый идеал, а как живой путь.</div>
+        </div>
+      </div>
+      <footer class="footer"><span>В эпилоге Наташа — жена и мать, её жизнь сильно изменилась.</span><span class="folio">08 / 15</span></footer>
+    </section>
+
+    <section class="slide" aria-label="Слайд 9">
+      <div class="main">
+        <p class="eyebrow">08 · Война 1805 года</p>
+        <h2>Аустерлиц: столкновение<br>мечты с <span class="accent">реальностью</span></h2>
+        <p class="lead">Для князя Андрея первое большое сражение становится переломом: личная слава перестаёт казаться высшей целью.</p>
+        <div class="route">
+          <div class="place"><b>Ожидание</b><span>Подвиг и признание</span></div>
+          <div class="arrow" aria-hidden="true">→</div>
+          <div class="place"><b>Сражение</b><span>Хаос и опасность</span></div>
+          <div class="arrow" aria-hidden="true">→</div>
+          <div class="place"><b>Переоценка</b><span>Тишина и новый взгляд</span></div>
+        </div>
+        <div class="quote">На фоне огромного неба амбиции отдельного человека кажутся совсем небольшими.</div>
+      </div>
+      <footer class="footer"><span>Эпизод раскрывает героя, а не просто сообщает о битве.</span><span class="folio">09 / 15</span></footer>
+    </section>
+
+    <section class="slide" aria-label="Слайд 10">
+      <div class="main">
+        <p class="eyebrow">09 · 1812 год</p>
+        <h2>Война входит в жизнь <span class="accent">каждого</span></h2>
+        <p class="lead">От Бородинского сражения до оставления Москвы: военные события становятся испытанием для героев и всего общества.</p>
+        <div class="timeline">
+          <div class="moment"><b>Вторжение</b><p>Армия Наполеона переходит границы России.</p></div>
+          <div class="moment"><b>Бородино</b><p>Ключевое сражение и огромные потери.</p></div>
+          <div class="moment"><b>Москва</b><p>Город оставляют; пожар и разорение становятся частью трагедии.</p></div>
+          <div class="moment"><b>Отступление</b><p>Французская армия уходит из России.</p></div>
+        </div>
+        <div class="quote">Война для Толстого — не парад полководцев, а человеческий опыт страха, боли и взаимопомощи.</div>
+      </div>
+      <footer class="footer"><span>Это художественное повествование, а не учебник военной истории.</span><span class="folio">10 / 15</span></footer>
+    </section>
+
+    <section class="slide" aria-label="Слайд 11">
+      <div class="main">
+        <p class="eyebrow">10 · Кутузов и народ</p>
+        <h2>Историю не создаёт <span class="accent">один человек</span></h2>
+        <div class="twocol">
+          <article class="idea"><span class="number">Кутузов</span><strong>Внимание к обстоятельствам</strong><p>Толстой противопоставляет живое понимание происходящего вере в то, что один приказ способен полностью управлять событиями.</p></article>
+          <article class="idea"><span class="number">Народ</span><strong>Общее усилие</strong><p>Исход войны связан с действиями множества людей: солдат, жителей, семей и партизан.</p></article>
+        </div>
+        <div class="quote">Одна из важных мыслей романа: историческое событие складывается из множества человеческих поступков.</div>
+      </div>
+      <footer class="footer"><span>Не путай авторский взгляд на историю с единственным объяснением историков.</span><span class="folio">11 / 15</span></footer>
+    </section>
+
+    <section class="slide" aria-label="Слайд 12">
+      <div class="main">
+        <p class="eyebrow">11 · Главные темы</p>
+        <h2>Что Толстой исследует через героев?</h2>
+        <div class="twocol">
+          <article class="idea"><span class="number">Свобода и судьба</span><p>Насколько человек управляет собственной жизнью и где его выбор ограничен обстоятельствами?</p></article>
+          <article class="idea"><span class="number">Истинное и мнимое</span><p>Чем искреннее чувство отличается от светской игры и стремления казаться?</p></article>
+          <article class="idea"><span class="number">Личность и общество</span><p>Как семейная и общественная жизнь влияют на решения человека?</p></article>
+          <article class="idea"><span class="number">Жизнь и война</span><p>Что сохраняет человеческое достоинство во время общей катастрофы?</p></article>
+        </div>
+      </div>
+      <footer class="footer"><span>Темы проявляются в поступках и отношениях, а не только в авторских рассуждениях.</span><span class="folio">12 / 15</span></footer>
+    </section>
+
+    <section class="slide" aria-label="Слайд 13">
+      <div class="main">
+        <p class="eyebrow">12 · Как написан роман</p>
+        <h2>История с близкого расстояния</h2>
+        <p class="lead">Толстой переключается между семейными сценами, светскими разговорами, внутренними переживаниями и масштабными событиями.</p>
+        <div class="metric-row">
+          <div class="metric"><strong>Деталь</strong><span>Жест, выражение лица или бытовая мелочь помогают понять характер.</span></div>
+          <div class="metric"><strong>Контраст</strong><span>Салонная речь соседствует с хаосом и страхом войны.</span></div>
+          <div class="metric"><strong>Размышление</strong><span>Автор останавливает действие, чтобы обсудить смысл истории и свободы.</span></div>
+        </div>
+        <div class="quote">Исторический масштаб становится понятнее, когда мы видим его через отдельные жизни.</div>
+      </div>
+      <footer class="footer"><span>Это помогает роману одновременно быть хроникой эпохи и историей личности.</span><span class="folio">13 / 15</span></footer>
+    </section>
+
+    <section class="slide" aria-label="Слайд 14">
+      <div class="main split">
+        <div>
+          <p class="eyebrow">13 · Эпилог и итог</p>
+          <h2>После великих событий остаётся <span class="accent">обычная жизнь</span></h2>
+          <p class="lead">В эпилоге герои строят семьи и продолжают меняться. Победа не отменяет утрат, но открывает возможность жить дальше.</p>
+        </div>
+        <div>
+          <div class="takeaway">«Война и мир» — роман о том, как люди ищут смысл и близость в мире, который не могут полностью контролировать.</div>
+          <div class="panel" style="margin-top:16px">
+            <strong>Вопрос для обсуждения</strong>
+            <p style="margin:8px 0 0;color:var(--muted);line-height:1.5">Кто или что, по-вашему, сильнее всего меняет Андрея, Пьера или Наташу: личный выбор, близкие люди или исторические обстоятельства?</p>
+          </div>
+        </div>
+      </div>
+      <footer class="footer"><span>Для собственного вывода выбери героя и приведи один эпизод из романа.</span><span class="folio">14 / 15</span></footer>
+    </section>
+
+    <section class="slide" aria-label="Слайд 15">
+      <div class="main">
+        <p class="eyebrow">14 · Источники и подготовка</p>
+        <h2>На что опирается доклад</h2>
+        <div class="sources">
+          <div class="source"><strong>Основной текст</strong><span>Толстой Л. Н. «Война и мир»: четыре тома и эпилог. Для точных цитат и страниц используй то издание, которое принято в курсе.</span></div>
+          <div class="source"><strong>Историческая хронология</strong><span>Сверь даты наполеоновских войн, Аустерлица, Бородинского сражения и оставления Москвы по рекомендованному преподавателем учебнику или энциклопедии.</span></div>
+          <div class="source"><strong>Перед выступлением</strong><span>Добавь своё имя и курс; выбери один эпизод, который запомнился; проверь формулировки по тексту романа и будь готов объяснить собственный вывод.</span></div>
+        </div>
+        <p class="lead" style="margin-top:20px">Спасибо за внимание</p>
+      </div>
+      <footer class="footer"><span>Краткий обзор; для курсовой работы дополни его анализом выбранных эпизодов.</span><span class="folio">15 / 15</span></footer>
+    </section>
+  </main>
+  <nav class="controls" aria-label="Управление презентацией">
+    <button id="prev" type="button" aria-label="Предыдущий слайд">←</button>
+    <span class="counter" id="counter" aria-live="polite">1 / 15</span>
+    <button id="next" type="button" aria-label="Следующий слайд">→</button>
+  </nav>
+  <script>
+    (() => {
+      const slides = [...document.querySelectorAll(".slide")];
+      const counter = document.getElementById("counter");
+      const progress = document.getElementById("progress");
+      let current = 0;
+      function show(index) {
+        current = Math.max(0, Math.min(slides.length - 1, index));
+        slides.forEach((slide, i) => {
+          slide.classList.toggle("active", i === current);
+          slide.setAttribute("aria-hidden", String(i !== current));
+        });
+        counter.textContent = `${current + 1} / ${slides.length}`;
+        progress.style.width = `${((current + 1) / slides.length) * 100}%`;
+      }
+      document.getElementById("prev").addEventListener("click", () => show(current - 1));
+      document.getElementById("next").addEventListener("click", () => show(current + 1));
+      document.addEventListener("keydown", event => {
+        if (event.key === "ArrowRight" || event.key === "PageDown" || event.key === " ") {
+          event.preventDefault();
+          show(current + 1);
+        }
+        if (event.key === "ArrowLeft" || event.key === "PageUp") {
+          event.preventDefault();
+          show(current - 1);
+        }
+        if (event.key === "Home") show(0);
+        if (event.key === "End") show(slides.length - 1);
+      });
+      show(0);
+    })();
+  </script>
+</body>
+</html>
