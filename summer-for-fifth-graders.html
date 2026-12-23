@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#153a32">
+  <title>Как провести лето — идеи для 5 класса</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #173a32;
+      --muted: #587168;
+      --paper: #fffaf0;
+      --green: #2b7656;
+      --lime: #d8ef93;
+      --coral: #ff765e;
+      --sun: #ffd66e;
+      --shadow: 0 24px 70px rgba(13, 37, 29, .18);
+      font-family: "Trebuchet MS", "Avenir Next", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; }
+    body {
+      overflow: hidden;
+      color: var(--ink);
+      background: #dce8d7;
+    }
+    button { font: inherit; }
+    .deck {
+      position: absolute;
+      inset: 0;
+      width: min(100vw, 177.78vh);
+      height: min(100vh, 56.25vw);
+      margin: auto;
+      overflow: hidden;
+      background: var(--paper);
+      box-shadow: var(--shadow);
+    }
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template-rows: 1fr auto;
+      gap: clamp(12px, 2vh, 22px);
+      padding: clamp(26px, 5vw, 72px) clamp(28px, 6vw, 88px) clamp(70px, 8vh, 88px);
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 92% 8%, rgba(216, 239, 147, .38), transparent 25%),
+        var(--paper);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateX(2%);
+      transition: opacity .32s ease, transform .32s ease, visibility .32s;
+    }
+    .slide.active { opacity: 1; visibility: visible; transform: translateX(0); }
+    .slide-main { min-height: 0; display: flex; flex-direction: column; justify-content: center; }
+    .eyebrow {
+      margin: 0 0 13px;
+      color: var(--green);
+      font-size: clamp(12px, 1.15vw, 16px);
+      font-weight: 800;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+    h1, h2, p { margin-top: 0; }
+    h1, h2 {
+      max-width: 900px;
+      margin-bottom: 16px;
+      font-family: Georgia, "Times New Roman", serif;
+      letter-spacing: -.035em;
+      line-height: 1.02;
+    }
+    h1 { font-size: clamp(46px, 7.8vw, 108px); }
+    h2 { font-size: clamp(34px, 5vw, 66px); }
+    .lead {
+      max-width: 680px;
+      margin-bottom: 0;
+      color: var(--muted);
+      font-size: clamp(17px, 2vw, 26px);
+      line-height: 1.5;
+    }
+    .accent { color: var(--green); }
+    .cover { background: #183c33; color: white; }
+    .cover::before {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(10, 35, 29, .88) 0%, rgba(10, 35, 29, .58) 48%, rgba(10, 35, 29, .05) 100%);
+      content: "";
+      z-index: 1;
+    }
+    .cover .cover-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .cover .slide-main, .cover .slide-footer { position: relative; z-index: 2; }
+    .cover .eyebrow { color: var(--lime); }
+    .cover h1 { max-width: 780px; }
+    .cover .lead { max-width: 560px; color: rgba(255,255,255,.86); }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      width: fit-content;
+      margin-top: 26px;
+      padding: 10px 16px;
+      border: 1px solid rgba(255,255,255,.45);
+      border-radius: 999px;
+      color: white;
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .split {
+      display: grid;
+      grid-template-columns: 1.02fr .98fr;
+      align-items: center;
+      gap: clamp(24px, 5vw, 68px);
+    }
+    .photo {
+      position: relative;
+      min-height: 280px;
+      height: min(53vh, 470px);
+      overflow: hidden;
+      border-radius: 28px;
+      background: linear-gradient(135deg, #a9c797, #e8c984);
+      box-shadow: 0 18px 42px rgba(25, 55, 42, .16);
+    }
+    .photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .photo figcaption {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: rgba(20, 43, 35, .72);
+      color: white;
+      font-size: 11px;
+      backdrop-filter: blur(8px);
+    }
+    .photo figcaption a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+    figure.photo { margin: 0; }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 26px;
+    }
+    .card {
+      padding: clamp(15px, 2vw, 24px);
+      border: 1px solid rgba(43, 118, 86, .13);
+      border-radius: 20px;
+      background: rgba(255,255,255,.72);
+    }
+    .card .icon { display: block; margin-bottom: 10px; font-size: clamp(24px, 3vw, 38px); }
+    .card strong { display: block; margin-bottom: 6px; font-size: clamp(16px, 1.65vw, 21px); }
+    .card p { margin: 0; color: var(--muted); font-size: clamp(13px, 1.35vw, 17px); line-height: 1.4; }
+    .list {
+      display: grid;
+      gap: 13px;
+      margin: 25px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+    .list li {
+      display: grid;
+      grid-template-columns: 35px 1fr;
+      gap: 12px;
+      align-items: start;
+      font-size: clamp(16px, 1.8vw, 22px);
+      line-height: 1.35;
+    }
+    .check {
+      display: grid;
+      width: 32px;
+      height: 32px;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--lime);
+      font-size: 17px;
+      font-weight: 900;
+    }
+    .callout {
+      margin-top: 22px;
+      padding: 17px 20px;
+      border-left: 5px solid var(--coral);
+      border-radius: 0 14px 14px 0;
+      background: #fff0e9;
+      color: #693e32;
+      font-size: clamp(15px, 1.55vw, 19px);
+      line-height: 1.45;
+    }
+    .week {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 9px;
+      margin-top: 27px;
+    }
+    .day {
+      min-height: 124px;
+      padding: 15px 11px;
+      border-radius: 17px;
+      background: white;
+      box-shadow: 0 8px 22px rgba(23,58,50,.07);
+    }
+    .day b { display: block; margin-bottom: 14px; color: var(--green); font-size: 13px; }
+    .day span { display: block; font-size: clamp(12px, 1.3vw, 16px); line-height: 1.35; }
+    .quote {
+      max-width: 850px;
+      margin: 20px 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(28px, 4vw, 52px);
+      line-height: 1.18;
+    }
+    .ending { background: #e7f2ce; }
+    .ending .photo { height: min(46vh, 390px); }
+    .slide-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .cover .slide-footer { color: rgba(255,255,255,.8); }
+    .progress {
+      position: fixed;
+      z-index: 10;
+      top: 0;
+      left: 0;
+      height: 5px;
+      width: 0;
+      background: var(--coral);
+      transition: width .25s ease;
+    }
+    .controls {
+      position: fixed;
+      z-index: 11;
+      right: max(18px, calc((100vw - min(100vw, 177.78vh)) / 2 + 22px));
+      bottom: max(16px, calc((100vh - min(100vh, 56.25vw)) / 2 + 16px));
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px;
+      border: 1px solid rgba(23,58,50,.12);
+      border-radius: 999px;
+      background: rgba(255,250,240,.92);
+      box-shadow: 0 6px 20px rgba(23,58,50,.12);
+      backdrop-filter: blur(8px);
+    }
+    .controls button {
+      display: grid;
+      width: 44px;
+      height: 44px;
+      place-items: center;
+      border: 0;
+      border-radius: 50%;
+      background: var(--green);
+      color: white;
+      cursor: pointer;
+      font-size: 20px;
+    }
+    .controls button:hover { background: var(--ink); }
+    .controls button:focus-visible { outline: 3px solid var(--coral); outline-offset: 3px; }
+    .counter { min-width: 54px; text-align: center; color: var(--ink); font-size: 13px; font-weight: 800; }
+
+    @media (max-width: 700px) {
+      .deck { width: 100vw; height: 100vh; }
+      .slide { padding: 26px 22px 82px; gap: 12px; }
+      .split { grid-template-columns: 1fr; gap: 14px; }
+      .split .photo { min-height: 150px; height: 24vh; border-radius: 19px; }
+      .split .slide-main { justify-content: end; }
+      .cards { gap: 8px; margin-top: 16px; }
+      .card { padding: 12px; border-radius: 15px; }
+      .card p { font-size: 12px; }
+      .week { gap: 5px; }
+      .day { min-height: 92px; padding: 10px 6px; border-radius: 12px; }
+      .day b { margin-bottom: 8px; font-size: 10px; }
+      .day span { font-size: 11px; }
+      .photo { min-height: 190px; height: 31vh; }
+      .controls { right: 12px; bottom: 12px; }
+      .controls button { width: 46px; height: 46px; }
+      .slide-footer { font-size: 10px; }
+    }
+    @media (max-width: 420px) {
+      .cards { grid-template-columns: repeat(2, 1fr); }
+      .cards .card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+      .week { grid-template-columns: repeat(4, 1fr); }
+      .slide-footer span:first-child { max-width: 65%; }
+      .ending .photo { height: 28vh; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+    @media print {
+      @page { size: 13.333in 7.5in; margin: 0; }
+      html, body { width: auto; height: auto; overflow: visible; background: white; }
+      body, .slide { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .deck { position: static; width: auto; height: auto; overflow: visible; box-shadow: none; }
+      .slide {
+        position: relative;
+        inset: auto;
+        width: 13.333in;
+        height: 7.5in;
+        page-break-after: always;
+        break-after: page;
+        opacity: 1 !important;
+        visibility: visible !important;
+        transform: none !important;
+      }
+      .slide:last-child { page-break-after: auto; break-after: auto; }
+      .progress, .controls { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress" id="progress" aria-hidden="true"></div>
+  <main class="deck" aria-label="Презентация: как провести лето">
+    <section class="slide cover active" aria-label="Слайд 1">
+      <img class="cover-image" src="https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&amp;fit=crop&amp;w=1800&amp;q=85" alt="Летний пейзаж с озером и горами">
+      <div class="slide-main">
+        <p class="eyebrow">Идеи для летних каникул · 5 класс</p>
+        <h1>Лето,<br>которое запомнится</h1>
+        <p class="lead">Как отдыхать, пробовать новое, дружить и каждый день находить маленькое приключение.</p>
+        <span class="pill">☀️ Выбирай идеи — и собирай своё лето</span>
+      </div>
+      <footer class="slide-footer"><span>Вперёд — к летним открытиям!</span><span>Фото: <a href="https://unsplash.com/license" target="_blank" rel="noreferrer">Unsplash</a></span></footer>
+    </section>
+
+    <section class="slide" aria-label="Слайд 2">
+      <div class="slide-main split">
+        <div>
+          <p class="eyebrow">01 · Начни с мечты</p>
+          <h2>Пусть планы будут <span class="accent">разными</span></h2>
+          <p class="lead">Не нужно расписать каждый час. Достаточно придумать несколько вещей, которых ты ждёшь.</p>
+          <div class="cards">
+            <article class="card"><span class="icon">🌿</span><strong>Отдых</strong><p>Высыпаться и гулять.</p></article>
+            <article class="card"><span class="icon">🧩</span><strong>Новое</strong><p>Научиться чему-нибудь.</p></article>
+            <article class="card"><span class="icon">💛</span><strong>Вместе</strong><p>Быть с близкими и друзьями.</p></article>
+          </div>
+        </div>
+        <figure class="photo">
+          <img src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&amp;fit=crop&amp;w=1100&amp;q=85" alt="Просторный летний пейзаж">
+          <figcaption>Фото: <a href="https://unsplash.com/license" target="_blank" rel="noreferrer">Unsplash</a></figcaption>
+        </figure>
+      </div>
+      <footer class="slide-footer"><span>Подумай: что ты давно хотел попробовать?</span><span>02 / 14</span></footer>
+    </section>
+
+    <section class="slide" aria-label="Слайд 3">
+      <div class="slide-main split">
+        <div>
+          <p class="eyebrow">02 · На свежем воздухе</p>
+          <h2>Исследуй мир <span class="accent">рядом</span></h2>
+          <p class="lead">Приключение не обязательно далеко: иногда достаточно нового маршрута в парке.</p>
+          <ul class="list">
+            <li><span class="check">1</span><span>Устрой семейный пикник или прогулку.</span></li>
+            <li><span class="check">2</span><span>Понаблюдай за облаками, птицами и деревьями.</span></li>
+            <li><span class="check">3</span><span>Возьми блокнот и зарисуй находку.</span></li>
+          </ul>
+        </div>
+        <figure class="photo">
+          <img src="https://images.unsplash.com/photo-1473448912268-2022ce9509d8?auto=format&amp;fit=crop&amp;w=1100&amp;q=85" alt="Солнечная тропинка в зелёном лесу">
+          <figcaption>Фото: <a href="https://unsplash.com/license" target="_blank" rel="noreferrer">Unsplash</a></figcaption>
+        </figure>
+      </div>
+      <footer class="slide-footer"><span>В незнакомые места отправляйся со взрослым.</span><span>03 / 14</span></footer>
+    </section>
+
+    <section class="slide" aria-label="Слайд 4">
+      <div class="slide-main">
+        <p class="eyebrow">03 · Двигайся в удовольствие</p>
+        <h2>Найди своё <span class="accent">летнее движение</span></h2>
+        <p class="lead">Спорт — это не только соревнования. Это способ зарядиться энергией и повеселиться.</p>
+        <div class="cards">
+          <article class="card"><span class="icon">🚲</span><strong>Велопрогулка</strong><p>Шлем на голову, маршрут — со взрослым.</p></article>
+          <article class="card"><span class="icon">⚽</span><strong>Игры с мячом</strong><p>Футбол, бадминтон или фрисби в парке.</p></article>
+          <article class="card"><span class="icon">🛼</span><strong>Попробуй новое</strong><p>Ролики, танцы или зарядка под музыку.</p></article>
+        </div>
+        <div class="callout">Главное — двигаться безопасно и выбирать занятие, которое нравится именно тебе.</div>
+      </div>
+      <footer class="slide-footer"><span>Начни с малого — и посмотри, что понравится.</span><span>04 / 14</span></footer>
+    </section>
+
+    <section class="slide" aria-label="Слайд 5">
+      <div class="slide-main split">
+        <div>
+          <p class="eyebrow">04 · Если рядом вода</p>
+          <h2>Купайся — только <span class="accent">безопасно</span></h2>
+          <p class="lead">Вода дарит радость, когда правила всегда важнее игры.</p>
+          <ul class="list">
+            <li><span class="check">✓</span><span>Только разрешённое место и взрослый рядом.</span></li>
+            <li><span class="check">✓</span><span>Не ныряй в незнакомом месте и не толкайся.</span></li>
+            <li><span class="check">✓</span><span>Устал или замёрз — сразу выходи из воды.</span></li>
+          </ul>
+        </div>
+        <figure class="photo">
+          <img src="https://images.unsplash.com/photo-1502680390469-be75c86b636f?auto=format&amp;fit=crop&amp;w=1100&amp;q=85" alt="Летний отдых у воды">
+          <figcaption>Фото: <a href="https://unsplash.com/license" target="_blank" rel="noreferrer">Unsplash</a></figcaption>
+        </figure>
+      </div>
+      <footer class="slide-footer"><span>Не оставайся у воды один.</span><span>05 / 14</span></footer>
+    </section>
+
+    <section class="slide" aria-label="Слайд 6">
+      <div class="slide-main split">
+        <div>
+          <p class="eyebrow">05 · Тихое приключение</p>
+          <h2>Путешествуй по страницам</h2>
+          <p class="lead">Книга может перенести в джунгли, космос или детективную историю — даже в дождливый день.</p>
+          <div class="callout">Выбери книгу по обложке, загляни в библиотеку или попроси друга посоветовать любимую.</div>
+          <p class="lead" style="margin-top:18px">Читай в гамаке, на веранде или перед сном — столько, сколько приятно.</p>
+        </div>
+        <figure class="photo">
+          <img src="https://images.unsplash.com/photo-1519682337058-a94d519337bc?auto=format&amp;fit=crop&amp;w=1100&amp;q=85" alt="Книга для чтения в спокойный летний день">
+          <figcaption>Фото: <a href="https://unsplash.com/license" target="_blank" rel="noreferrer">Unsplash</a></figcaption>
+        </figure>
+      </div>
+      <footer class="slide-footer"><span>А какую историю ты откроешь первой?</span><span>06 / 14</span></footer>
+    </section>
+
+    <section class="slide" aria-label="Слайд 7">
+      <div class="slide-main split">
+        <div>
+          <p class="eyebrow">06 · Время творить</p>
+          <h2>Сделай что-нибудь <span class="accent">своими руками</span></h2>
+          <p class="lead">Творчество не требует идеального результата — только любопытства.</p>
+          <ul class="list">
+            <li><span class="check">✦</span><span>Нарисуй открытку или комикс.</span></li>
+            <li><span class="check">✦</span><span>Сними короткий фильм о своём дне.</span></li>
+            <li><span class="check">✦</span><span>Придумай настольную игру для семьи.</span></li>
+          </ul>
+        </div>
+        <figure class="photo">
+          <img src="https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&amp;fit=crop&amp;w=1100&amp;q=85" alt="Рисование и краски на столе">
+          <figcaption>Фото: <a href="https://unsplash.com/license" target="_blank" rel="noreferrer">Unsplash</a></figcaption>
+        </figure>
+      </div>
+      <footer class="slide-footer"><span>Идеи не обязаны быть идеальными — они должны быть твоими.</span><span>07 / 14</span></footer>
+    </section>
+
+    <section class="slide" aria-label="Слайд 8">
+      <div class="slide-main split">
+        <div>
+          <p class="eyebrow">07 · Маленькое открытие</p>
+          <h2>Познакомься с <span class="accent">природой</span></h2>
+          <p class="lead">Вырасти зелень на подоконнике, ухаживай за цветком или заведи дневник наблюдений.</p>
+          <div class="cards">
+            <article class="card"><span class="icon">🌱</span><strong>Посади</strong><p>Фасоль или семена зелени.</p></article>
+            <article class="card"><span class="icon">💧</span><strong>Заботься</strong><p>Поливай и следи за ростом.</p></article>
+            <article class="card"><span class="icon">📝</span><strong>Записывай</strong><p>Что изменилось за неделю?</p></article>
+          </div>
+        </div>
+        <figure class="photo">
+          <img src="https://images.unsplash.com/photo-1416879595882-3373a0480b5b?auto=format&amp;fit=crop&amp;w=1100&amp;q=85" alt="Растения и садовые инструменты">
+          <figcaption>Фото: <a href="https://unsplash.com/license" target="_blank" rel="noreferrer">Unsplash</a></figcaption>
+        </figure>
+      </div>
+      <footer class="slide-footer"><span>Наблюдай за природой бережно — не ломай и не рви.</span><span>08 / 14</span></footer>
+    </section>
+
+    <section class="slide" aria-label="Слайд 9">
+      <div class="slide-main">
+        <p class="eyebrow">08 · Маленькое путешествие</p>
+        <h2>Собери карту <span class="accent">летних открытий</span></h2>
+        <p class="lead">Отметь места, куда можно выбраться с семьёй или взрослыми. Даже соседний район бывает новым.</p>
+        <div class="cards">
+          <article class="card"><span class="icon">🏛️</span><strong>Музей или выставка</strong><p>Выбери тему, которая тебе интересна.</p></article>
+          <article class="card"><span class="icon">🌳</span><strong>Парк или тропа</strong><p>Устрой прогулку с заданием-наблюдением.</p></article>
+          <article class="card"><span class="icon">🚉</span><strong>Новый уголок города</strong><p>Сделай семейное фото на память.</p></article>
+        </div>
+        <div class="callout">Маршрут, дорогу и время поездки всегда согласуй со взрослыми.</div>
+      </div>
+      <footer class="slide-footer"><span>Можно отмечать поездки наклейками или рисунками.</span><span>09 / 14</span></footer>
+    </section>
+
+    <section class="slide" aria-label="Слайд 10">
+      <div class="slide-main split">
+        <div>
+          <p class="eyebrow">09 · Вместе веселее</p>
+          <h2>Друзья, семья и <span class="accent">добрые дела</span></h2>
+          <p class="lead">Тёплое лето складывается не только из поездок. Иногда лучший план — провести время рядом.</p>
+          <ul class="list">
+            <li><span class="check">♡</span><span>Устройте настольный вечер или домашний концерт.</span></li>
+            <li><span class="check">♡</span><span>Позови друга на прогулку с разрешения взрослых.</span></li>
+            <li><span class="check">♡</span><span>Помоги дома с делом, которое по силам.</span></li>
+          </ul>
+        </div>
+        <figure class="photo">
+          <img src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&amp;fit=crop&amp;w=1100&amp;q=85" alt="Друзья проводят время вместе на улице">
+          <figcaption>Фото: <a href="https://unsplash.com/license" target="_blank" rel="noreferrer">Unsplash</a></figcaption>
+        </figure>
+      </div>
+      <footer class="slide-footer"><span>Доброе слово тоже может стать частью приключения.</span><span>10 / 14</span></footer>
+    </section>
+
+    <section class="slide" aria-label="Слайд 11">
+      <div class="slide-main split">
+        <div>
+          <p class="eyebrow">10 · Баланс и отдых</p>
+          <h2>Оставь время <span class="accent">без экрана</span></h2>
+          <p class="lead">Игры и видео — часть отдыха. Но самые неожиданные истории часто случаются, когда откладываешь телефон.</p>
+          <ul class="list">
+            <li><span class="check">☀</span><span>Договорись о времени для игр с близкими.</span></li>
+            <li><span class="check">☀</span><span>Чередуй экран с прогулкой, книгой или творчеством.</span></li>
+            <li><span class="check">☀</span><span>Перед сном дай глазам отдохнуть.</span></li>
+          </ul>
+        </div>
+        <figure class="photo">
+          <img src="https://images.unsplash.com/photo-1497250681960-ef046c08a56e?auto=format&amp;fit=crop&amp;w=1100&amp;q=85" alt="Зелёные листья в летнем солнечном свете">
+          <figcaption>Фото: <a href="https://unsplash.com/license" target="_blank" rel="noreferrer">Unsplash</a></figcaption>
+        </figure>
+      </div>
+      <footer class="slide-footer"><span>Не обязательно быть занятым каждую минуту — отдых тоже важен.</span><span>11 / 14</span></footer>
+    </section>
+
+    <section class="slide" aria-label="Слайд 12">
+      <div class="slide-main split">
+        <div>
+          <p class="eyebrow">11 · Летняя безопасность</p>
+          <h2>Береги себя <span class="accent">в жару</span></h2>
+          <p class="lead">Чтобы лето было радостным, помни о простых привычках.</p>
+          <ul class="list">
+            <li><span class="check">1</span><span>Надевай панаму или кепку и пользуйся солнцезащитой со взрослым.</span></li>
+            <li><span class="check">2</span><span>Пей воду и отдыхай в тени.</span></li>
+            <li><span class="check">3</span><span>Если плохо себя чувствуешь — сразу скажи взрослому.</span></li>
+          </ul>
+          <div class="callout">Играй и гуляй там, где взрослые знают, где ты находишься.</div>
+        </div>
+        <figure class="photo">
+          <img src="https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?auto=format&amp;fit=crop&amp;w=1100&amp;q=85" alt="Яркий солнечный день на природе">
+          <figcaption>Фото: <a href="https://unsplash.com/license" target="_blank" rel="noreferrer">Unsplash</a></figcaption>
+        </figure>
+      </div>
+      <footer class="slide-footer"><span>Безопасность — не скучное правило, а забота о себе.</span><span>12 / 14</span></footer>
+    </section>
+
+    <section class="slide" aria-label="Слайд 13">
+      <div class="slide-main">
+        <p class="eyebrow">12 · Пример, а не расписание</p>
+        <h2>Одна летняя неделя — <span class="accent">семь разных идей</span></h2>
+        <p class="lead">Меняй планы под погоду, настроение и семейные дела. А иногда оставляй день совсем свободным.</p>
+        <div class="week" aria-label="Пример идей на неделю">
+          <div class="day"><b>ПН</b><span>Прогулка<br>и фото</span></div>
+          <div class="day"><b>ВТ</b><span>Книга<br>и отдых</span></div>
+          <div class="day"><b>СР</b><span>Рисунок<br>или поделка</span></div>
+          <div class="day"><b>ЧТ</b><span>Игра<br>с друзьями</span></div>
+          <div class="day"><b>ПТ</b><span>Помощь<br>растению</span></div>
+          <div class="day"><b>СБ</b><span>Семейная<br>поездка</span></div>
+          <div class="day"><b>ВС</b><span>Свободный<br>день!</span></div>
+        </div>
+        <div class="callout">Выбери три идеи и запиши их — этого уже достаточно, чтобы начать.</div>
+      </div>
+      <footer class="slide-footer"><span>Твой план может быть совсем другим — и это здорово.</span><span>13 / 14</span></footer>
+    </section>
+
+    <section class="slide ending" aria-label="Слайд 14">
+      <div class="slide-main split">
+        <div>
+          <p class="eyebrow">Твоё лето начинается сейчас</p>
+          <h2>Выбери одну идею — и <span class="accent">вперёд!</span></h2>
+          <p class="quote">«Лучшее лето — не идеальное, а своё».</p>
+          <p class="lead">Что ты хочешь попробовать этим летом?</p>
+          <span class="pill" style="border-color:rgba(23,58,50,.25);color:var(--ink)">🌻 Хороших каникул!</span>
+        </div>
+        <figure class="photo">
+          <img src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&amp;fit=crop&amp;w=1100&amp;q=85" alt="Летнее озеро и горный пейзаж">
+          <figcaption>Фото: <a href="https://unsplash.com/license" target="_blank" rel="noreferrer">Unsplash</a></figcaption>
+        </figure>
+      </div>
+      <footer class="slide-footer"><span>Спасибо за внимание!</span><span>14 / 14</span></footer>
+    </section>
+  </main>
+  <nav class="controls" aria-label="Управление презентацией">
+    <button id="prev" type="button" aria-label="Предыдущий слайд">←</button>
+    <span class="counter" id="counter" aria-live="polite">1 / 14</span>
+    <button id="next" type="button" aria-label="Следующий слайд">→</button>
+  </nav>
+  <script>
+    (() => {
+      const slides = [...document.querySelectorAll(".slide")];
+      const counter = document.getElementById("counter");
+      const progress = document.getElementById("progress");
+      let current = 0;
+      function show(index) {
+        current = Math.max(0, Math.min(slides.length - 1, index));
+        slides.forEach((slide, i) => {
+          slide.classList.toggle("active", i === current);
+          slide.setAttribute("aria-hidden", String(i !== current));
+        });
+        counter.textContent = `${current + 1} / ${slides.length}`;
+        progress.style.width = `${((current + 1) / slides.length) * 100}%`;
+      }
+      document.getElementById("prev").addEventListener("click", () => show(current - 1));
+      document.getElementById("next").addEventListener("click", () => show(current + 1));
+      document.addEventListener("keydown", event => {
+        if (event.key === "ArrowRight" || event.key === "PageDown" || event.key === " ") {
+          event.preventDefault();
+          show(current + 1);
+        }
+        if (event.key === "ArrowLeft" || event.key === "PageUp") {
+          event.preventDefault();
+          show(current - 1);
+        }
+        if (event.key === "Home") show(0);
+        if (event.key === "End") show(slides.length - 1);
+      });
+      let touchStart = null;
+      document.querySelector(".deck").addEventListener("touchstart", event => {
+        touchStart = event.changedTouches[0].clientX;
+      }, { passive: true });
+      document.querySelector(".deck").addEventListener("touchend", event => {
+        if (touchStart === null) return;
+        const distance = event.changedTouches[0].clientX - touchStart;
+        if (Math.abs(distance) > 55) show(current + (distance < 0 ? 1 : -1));
+        touchStart = null;
+      }, { passive: true });
+      show(0);
+    })();
+  </script>
+</body>
+</html>
